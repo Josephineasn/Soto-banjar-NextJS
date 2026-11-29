@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("CUSTOMER")
+  createdAt DateTime @default(now())
+}
+
+model Menu {
+  id            Int         @id @default(autoincrement())
+  name          String
+  category      String
+  price         Int
+  description   String
+  image         String
+  spices        String?
+  available     Boolean     @default(true)
+  rating        Float       @default(5.0)
+  popular       Boolean     @default(false)
+  packagingInfo String      @default("Kemasan thermal pouch tahan panas")
+
+  calories      String      @default("350 kkal")
+  spicyLevel    String      @default("Tidak Pedas")
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @default(now()) @updatedAt
+  orderItems    OrderItem[]
+  reviews       Review[]
+}
+
+model Order {
+  id               String      @id @default(cuid())
+  customerName     String?     @default("")
+  customerPhone    String?     @default("")
+  address          String?     @default("")
+  addressBenchmark String?     @default("")
+  area             String?     @default("")
+  service          String?     @default("")
+  orderNotes       String?     @default("")
+  voucher          String?
+  discount         Int?        @default(0)
+  shippingFee      Int?        @default(0)
+  serviceFee       Int?        @default(2000)
+  paymentMethod    String?     @default("gopay")
+  totalPrice       Int?        @default(0)
+  status           String      @default("PENDING")
+  items            OrderItem[]
+  createdAt        DateTime    @default(now())
+}
+
+model OrderItem {
+  id        Int      @id @default(autoincrement())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuId    Int?
+  menu      Menu?    @relation(fields: [menuId], references: [id])
+  name      String
+  price     Int
+  qty       Int
+  createdAt DateTime @default(now())
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  name      String
+  city      String   @default("Jakarta")
+  rating    Int      @default(5)
+  comment   String
+  reply     String?
+  createdAt DateTime @default(now())
+
+  // Relasi ke Menu
+  menuId    Int?
+  menu      Menu?    @relation(fields: [menuId], references: [id], onDelete: Cascade)
+}
+
+model DeliveryArea {
+  id        Int      @id @default(autoincrement())
+  name      String
+  price     Int
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model ShippingService {
+  id         Int      @id @default(autoincrement())
+  name       String
+  extraPrice Int
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}
