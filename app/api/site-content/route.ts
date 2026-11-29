@@ -12,27 +12,44 @@ export interface FaqItem {
   a: string;
 }
 
+export interface BannerContent {
+  statusBadge: string;
+  badgeTagline: string;
+  heroTitle: string;
+  highlightWord: string;
+  heroSubtitle: string;
+  btnPrimaryText: string;
+  btnSecondaryText: string;
+  stat1Value: string;
+  stat1Label: string;
+  stat2Value: string;
+  stat2Label: string;
+  stat3Value: string;
+  stat3Label: string;
+  heroImage: string;
+  featuredLabel: string;
+  featuredTitle: string;
+  featuredPrice: string;
+}
+
+export interface AboutContent {
+  aboutBadge: string;
+  aboutTitle: string;
+  aboutHighlight: string;
+  aboutParagraph1: string;
+  aboutParagraph2: string;
+  feature1Title: string;
+  feature1Desc: string;
+  feature2Title: string;
+  feature2Desc: string;
+  aboutImage: string;
+  aboutImageTitle: string;
+  aboutImageCaption: string;
+}
+
 export interface SiteContentStore {
-  banner: {
-    badgeTagline: string;
-    heroTitle: string;
-    highlightWord: string;
-    heroSubtitle: string;
-    heroImage: string;
-  };
-  about: {
-    aboutBadge: string;
-    aboutTitle: string;
-    aboutHighlight: string;
-    aboutParagraph1: string;
-    aboutParagraph2: string;
-    feature1Title: string;
-    feature1Desc: string;
-    feature2Title: string;
-    feature2Desc: string;
-    aboutImage: string;
-    aboutImageCaption: string;
-  };
+  banner: BannerContent;
+  about: AboutContent;
   faq: {
     faqBadge: string;
     faqMainTitle: string;
@@ -64,13 +81,25 @@ export interface SiteContentStore {
 
 export const DEFAULT_SITE_CONTENT: SiteContentStore = {
   banner: {
+    statusBadge: "Dapur Delivery Buka",
     badgeTagline: "Khusus Pesan Online • Area Jabodetabek",
     heroTitle: "Keharuman Rempah Autentik Khas Banjar Langsung ke Rumahmu",
     highlightWord: "Khas Banjar",
     heroSubtitle:
       "Pesan Soto Banjar hangat kaldu ayam kampung murni berpadu kayu manis, kapulaga, cengkeh, dan bunga lawang khas Kalimantan Selatan. Dikemas higienis, anti tumpah, dan cepat sampai tujuan.",
+    btnPrimaryText: "🍲 Pesan Sajian Sekarang →",
+    btnSecondaryText: "Kisah Resep Kami",
+    stat1Value: "100%",
+    stat1Label: "Rempah Asli Banjar",
+    stat2Value: "4.9 ★",
+    stat2Label: "Rating Pelanggan",
+    stat3Value: "20++",
+    stat3Label: "Menu Pilihan",
     heroImage:
       "https://indonesiakaya.com/wp-content/uploads/2023/04/sb_Artboard_5.jpg",
+    featuredLabel: "MENU PALING LARIS • 1 PORSI TERJUAL",
+    featuredTitle: "Soto Banjar Otentik",
+    featuredPrice: "Rp 32.000",
   },
   about: {
     aboutBadge: "FILOSOFI RASA",
@@ -86,8 +115,9 @@ export const DEFAULT_SITE_CONTENT: SiteContentStore = {
     feature2Title: "Jeruk Kuit Segar",
     feature2Desc: "Aroma sitrus khas Banjar yang autentik dan menyegarkan.",
     aboutImage:
-      "https://indonesiakaya.com/wp-content/uploads/2023/04/sb_Artboard_5.jpg",
-    aboutImageCaption: "Resep Turun-Temurun",
+      "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=900&auto=format&fit=crop&q=80",
+    aboutImageTitle: "100% Rempah Asli",
+    aboutImageCaption: "Resep Turun-Temurun Kalimantan",
   },
   faq: {
     faqBadge: "TANYA JAWAB",
@@ -143,32 +173,35 @@ export const DEFAULT_SITE_CONTENT: SiteContentStore = {
   },
 };
 
+function mergeContent(parsed?: Partial<SiteContentStore> | null): SiteContentStore {
+  return {
+    banner: { ...DEFAULT_SITE_CONTENT.banner, ...(parsed?.banner || {}) },
+    about: { ...DEFAULT_SITE_CONTENT.about, ...(parsed?.about || {}) },
+    faq: {
+      ...DEFAULT_SITE_CONTENT.faq,
+      ...(parsed?.faq || {}),
+      faqs:
+        Array.isArray(parsed?.faq?.faqs) && parsed.faq.faqs.length > 0
+          ? parsed.faq.faqs
+          : DEFAULT_SITE_CONTENT.faq.faqs,
+    },
+    menuSection: {
+      ...DEFAULT_SITE_CONTENT.menuSection,
+      ...(parsed?.menuSection || {}),
+    },
+    locationFooter: {
+      ...DEFAULT_SITE_CONTENT.locationFooter,
+      ...(parsed?.locationFooter || {}),
+    },
+  };
+}
+
 function readContent(): SiteContentStore {
   try {
     if (fs.existsSync(CONTENT_FILE)) {
-      const parsed = JSON.parse(
-        fs.readFileSync(CONTENT_FILE, "utf-8")
-      ) as Partial<SiteContentStore>;
-      return {
-        banner: { ...DEFAULT_SITE_CONTENT.banner, ...(parsed.banner || {}) },
-        about: { ...DEFAULT_SITE_CONTENT.about, ...(parsed.about || {}) },
-        faq: {
-          ...DEFAULT_SITE_CONTENT.faq,
-          ...(parsed.faq || {}),
-          faqs:
-            Array.isArray(parsed.faq?.faqs) && parsed.faq.faqs.length > 0
-              ? parsed.faq.faqs
-              : DEFAULT_SITE_CONTENT.faq.faqs,
-        },
-        menuSection: {
-          ...DEFAULT_SITE_CONTENT.menuSection,
-          ...(parsed.menuSection || {}),
-        },
-        locationFooter: {
-          ...DEFAULT_SITE_CONTENT.locationFooter,
-          ...(parsed.locationFooter || {}),
-        },
-      };
+      const raw = fs.readFileSync(CONTENT_FILE, "utf-8");
+      const parsed = JSON.parse(raw) as Partial<SiteContentStore>;
+      return mergeContent(parsed);
     }
   } catch {
     // Abaikan jika gagal baca
@@ -176,11 +209,13 @@ function readContent(): SiteContentStore {
   return DEFAULT_SITE_CONTENT;
 }
 
-function writeContent(data: SiteContentStore) {
+function writeContent(data: SiteContentStore): boolean {
   try {
     fs.writeFileSync(CONTENT_FILE, JSON.stringify(data, null, 2), "utf-8");
+    return true;
   } catch (err) {
     console.error("Gagal menulis site-content.json:", err);
+    return false;
   }
 }
 
@@ -192,7 +227,7 @@ export async function PUT(request: Request) {
   try {
     const body = (await request.json()) as Partial<SiteContentStore>;
     const current = readContent();
-    const nextData: SiteContentStore = {
+    const nextData = mergeContent({
       banner: { ...current.banner, ...(body.banner || {}) },
       about: { ...current.about, ...(body.about || {}) },
       faq: {
@@ -207,9 +242,13 @@ export async function PUT(request: Request) {
         ...current.locationFooter,
         ...(body.locationFooter || {}),
       },
-    };
-    writeContent(nextData);
-    return NextResponse.json(nextData, { status: 200 });
+    });
+
+    const savedToDisk = writeContent(nextData);
+    return NextResponse.json(
+      { ...nextData, persistedToDisk: savedToDisk },
+      { status: 200 }
+    );
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json({ error: msg }, { status: 500 });

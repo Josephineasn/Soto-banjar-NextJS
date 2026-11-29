@@ -92,13 +92,13 @@ model Review {
   Menu          Menu?    @relation(fields: [menuId], references: [id], onDelete: Cascade)
 }
 
-model DeliveryArea {
-  id        Int      @id @default(autoincrement())
-  name      String
-  price     Int
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-}
+  model DeliveryArea {
+    id        Int      @id @default(autoincrement())
+    name      String
+    price     Int
+    isActive  Boolean  @default(true)
+    createdAt DateTime @default(now())
+  }
 
 model ShippingService {
   id         Int      @id @default(autoincrement())

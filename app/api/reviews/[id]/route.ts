@@ -3,9 +3,14 @@ import { prisma } from "@/lib/prisma";
 import fs from "fs";
 import path from "path";
 
+export const dynamic = "force-dynamic";
+
 const APPROVAL_FILE = path.join(process.cwd(), "review-approvals.json");
 
-function saveApproval(id: string | number, data: { showOnWebsite?: boolean; adminReply?: string }) {
+function saveApproval(
+  id: string | number,
+  data: { showOnWebsite?: boolean; adminReply?: string }
+) {
   try {
     let current: Record<string, { showOnWebsite?: boolean; adminReply?: string }> = {};
     if (fs.existsSync(APPROVAL_FILE)) {
@@ -17,7 +22,7 @@ function saveApproval(id: string | number, data: { showOnWebsite?: boolean; admi
     current[String(id)] = { ...current[String(id)], ...data };
     fs.writeFileSync(APPROVAL_FILE, JSON.stringify(current, null, 2), "utf-8");
   } catch (err) {
-    console.error("Gagal menyimpan status approval:", err);
+    console.error("Gagal menyimpan cache approval ke file lokal:", err);
   }
 }
 
@@ -35,60 +40,74 @@ export async function PATCH(
       showOnWebsite?: boolean;
     };
 
-    const replyVal = body.adminReply ?? body.reply;
+    const replyVal = body.adminReply !== undefined ? body.adminReply : body.reply;
+    const showVal =
+      typeof body.showOnWebsite === "boolean" ? body.showOnWebsite : undefined;
+
+    if (replyVal === undefined && showVal === undefined) {
+      return NextResponse.json(
+        { error: "Tidak ada data ulasan yang diperbarui." },
+        { status: 400 }
+      );
+    }
 
     saveApproval(rawId, {
-      ...(body.showOnWebsite !== undefined ? { showOnWebsite: body.showOnWebsite } : {}),
+      ...(showVal !== undefined ? { showOnWebsite: showVal } : {}),
       ...(replyVal !== undefined ? { adminReply: replyVal } : {}),
     });
 
-    try {
-      const parsedId = isNaN(Number(rawId)) ? rawId : Number(rawId);
-      const whereClause = { id: parsedId } as unknown as Parameters<
-        typeof prisma.review.update
-      >[0]["where"];
+    const updated = await prisma.review.update({
+      where: { id: rawId },
+      data: {
+        ...(replyVal !== undefined ? { reply: replyVal } : {}),
+        ...(showVal !== undefined ? { showOnWebsite: showVal } : {}),
+      },
+    });
 
-      if (replyVal !== undefined) {
-        await prisma.review.update({
-          where: whereClause,
-          data: { reply: replyVal } as unknown as Parameters<
-            typeof prisma.review.update
-          >[0]["data"],
-        });
-      }
-    } catch {
-    }
-
-    return NextResponse.json({ success: true, id: rawId, ...body }, { status: 200 });
+    return NextResponse.json(
+      {
+        ...updated,
+        customerName: updated.name,
+        adminReply: updated.reply || "",
+        createdAt: updated.createdAt.toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        }),
+      },
+      { status: 200 }
+    );
   } catch (error: unknown) {
     const errMessage = error instanceof Error ? error.message : "Unknown error";
-    return NextResponse.json({ error: `Gagal memperbarui ulasan: ${errMessage}` }, { status: 500 });
+    console.error("PATCH /api/reviews/[id] error:", errMessage);
+    return NextResponse.json(
+      { error: `Gagal memperbarui ulasan: ${errMessage}` },
+      { status: 500 }
+    );
   }
 }
 
 export async function DELETE(
-  request: Request,
+  _request: Request,
   context: { params: { id: string } | Promise<{ id: string }> }
 ) {
   try {
     const resolvedParams = await Promise.resolve(context.params);
     const rawId = resolvedParams.id;
 
-    // Sembunyikan jika dihapus
     saveApproval(rawId, { showOnWebsite: false });
 
-    try {
-      const parsedId = isNaN(Number(rawId)) ? rawId : Number(rawId);
-      const whereClause = { id: parsedId } as unknown as Parameters<
-        typeof prisma.review.delete
-      >[0]["where"];
-      await prisma.review.delete({ where: whereClause });
-    } catch {
-    }
+    await prisma.review.delete({
+      where: { id: rawId },
+    });
 
-    return NextResponse.json({ success: true }, { status: 200 });
+    return NextResponse.json({ success: true, id: rawId }, { status: 200 });
   } catch (error: unknown) {
     const errMessage = error instanceof Error ? error.message : "Unknown error";
-    return NextResponse.json({ error: `Gagal menghapus ulasan: ${errMessage}` }, { status: 500 });
+    console.error("DELETE /api/reviews/[id] error:", errMessage);
+    return NextResponse.json(
+      { error: `Gagal menghapus ulasan: ${errMessage}` },
+      { status: 500 }
+    );
   }
 }

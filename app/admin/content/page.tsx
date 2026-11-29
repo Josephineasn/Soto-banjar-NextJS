@@ -28,6 +28,92 @@ interface MenuItemRecord {
   image?: string;
 }
 
+interface SiteContentPayload {
+  banner?: {
+    statusBadge?: string;
+    badgeTagline?: string;
+    heroTitle?: string;
+    highlightWord?: string;
+    heroSubtitle?: string;
+    btnPrimaryText?: string;
+    btnSecondaryText?: string;
+    stat1Value?: string;
+    stat1Label?: string;
+    stat2Value?: string;
+    stat2Label?: string;
+    stat3Value?: string;
+    stat3Label?: string;
+    heroImage?: string;
+    featuredLabel?: string;
+    featuredTitle?: string;
+    featuredPrice?: string;
+  };
+  about?: {
+    aboutBadge?: string;
+    aboutTitle?: string;
+    aboutHighlight?: string;
+    aboutParagraph1?: string;
+    aboutParagraph2?: string;
+    feature1Title?: string;
+    feature1Desc?: string;
+    feature2Title?: string;
+    feature2Desc?: string;
+    aboutImage?: string;
+    aboutImageTitle?: string;
+    aboutImageCaption?: string;
+  };
+  faq?: {
+    faqBadge?: string;
+    faqMainTitle?: string;
+    faqDesc?: string;
+    faqs?: FaqItem[];
+  };
+  menuSection?: {
+    menuBadge?: string;
+    menuTitle?: string;
+    menuSubtitle?: string;
+  };
+  locationFooter?: {
+    locationBadge?: string;
+    locationTitle?: string;
+    address?: string;
+    openDays?: string;
+    openHours?: string;
+    cateringNote?: string;
+    whatsapp?: string;
+    instagram?: string;
+    tiktok?: string;
+    facebook?: string;
+    brandName?: string;
+    footerDesc?: string;
+    deliveryBadge?: string;
+    copyright?: string;
+  };
+}
+
+const DEFAULT_FAQS: FaqItem[] = [
+  {
+    id: 1,
+    q: "Apakah kuah soto dikirim terpisah agar tidak tumpah?",
+    a: "Ya, kuah kaldu rempah dikemas khusus menggunakan mangkuk/standing pouch tahan panas berlapis rapat yang disegel rapi terpisah dari ketupat, suwiran ayam, dan perkedel untuk menjaga kesegaran dan menghindari tumpah di jalan.",
+  },
+  {
+    id: 2,
+    q: "Berapa lama waktu pengantaran di wilayah Jabodetabek?",
+    a: "Rata-rata pengantaran berkisar antara 30 hingga 45 menit tergantung jarak wilayah pengantaran. Kurir kami akan segera meluncur setelah dapur selesai menyiapkan pesanan Anda.",
+  },
+  {
+    id: 3,
+    q: "Apakah seluruh menu dijamin 100% Halal?",
+    a: "Semua menu dijamin 100% Halal. Kami menggunakan ayam kampung segar pilihan, rempah alami Nusantara, dan telur bebek berkualitas tanpa bahan pengawet atau non-halal.",
+  },
+  {
+    id: 4,
+    q: "Metode pembayaran apa saja yang didukung?",
+    a: "Kami melayani pembayaran melalui Virtual Account Bank (BCA, Mandiri) dan Saldo E-Wallet (GoPay, OVO, ShopeePay, DANA) yang diproses secara instan dan otomatis.",
+  },
+];
+
 export default function AdminContentPage() {
   const [activeTab, setActiveTab] = useState<
     "banner" | "about" | "faq" | "menu" | "location"
@@ -103,28 +189,7 @@ export default function AdminContentPage() {
   const [faqDesc, setFaqDesc] = useState(
     "Punya pertanyaan seputar cara pesan, pengiriman, dan kualitas soto kami?"
   );
-  const [faqs, setFaqs] = useState<FaqItem[]>([
-    {
-      id: 1,
-      q: "Apakah kuah soto dikirim terpisah agar tidak tumpah?",
-      a: "Ya, kuah kaldu rempah dikemas khusus menggunakan mangkuk/standing pouch tahan panas berlapis rapat yang disegel rapi terpisah dari ketupat, suwiran ayam, dan perkedel untuk menjaga kesegaran dan menghindari tumpah di jalan.",
-    },
-    {
-      id: 2,
-      q: "Berapa lama waktu pengantaran di wilayah Jabodetabek?",
-      a: "Rata-rata pengantaran berkisar antara 30 hingga 45 menit tergantung jarak wilayah pengantaran. Kurir kami akan segera meluncur setelah dapur selesai menyiapkan pesanan Anda.",
-    },
-    {
-      id: 3,
-      q: "Apakah seluruh menu dijamin 100% Halal?",
-      a: "Semua menu dijamin 100% Halal. Kami menggunakan ayam kampung segar pilihan, rempah alami Nusantara, dan telur bebek berkualitas tanpa bahan pengawet atau non-halal.",
-    },
-    {
-      id: 4,
-      q: "Metode pembayaran apa saja yang didukung?",
-      a: "Kami melayani pembayaran melalui Virtual Account Bank (BCA, Mandiri) dan Saldo E-Wallet (GoPay, OVO, ShopeePay, DANA) yang diproses secara instan dan otomatis.",
-    },
-  ]);
+  const [faqs, setFaqs] = useState<FaqItem[]>(DEFAULT_FAQS);
 
   // Header Katalog Menu
   const [menuBadge, setMenuBadge] = useState("Resep Warisan Asli Banjar");
@@ -172,112 +237,136 @@ export default function AdminContentPage() {
 
   useEffect(() => {
     async function loadSavedContentAndBestSeller() {
+      let serverData: SiteContentPayload | null = null;
       try {
         const res = await fetch("/api/site-content", { cache: "no-store" });
         if (res.ok) {
-          const data = await res.json();
-
-          if (data.banner) {
-            setStatusBadge(data.banner.statusBadge ?? "Dapur Delivery Buka");
-            setBadgeTagline(
-              data.banner.badgeTagline ??
-                "Khusus Pesan Online • Area Jabodetabek"
-            );
-            setHeroTitle(
-              data.banner.heroTitle ??
-                "Keharuman Rempah Autentik Khas Banjar Langsung ke Rumahmu"
-            );
-            setHighlightWord(data.banner.highlightWord ?? "Khas Banjar");
-            setHeroSubtitle(data.banner.heroSubtitle ?? "");
-            setBtnPrimaryText(
-              data.banner.btnPrimaryText ?? "🍲 Pesan Sajian Sekarang →"
-            );
-            setBtnSecondaryText(
-              data.banner.btnSecondaryText ?? "Kisah Resep Kami"
-            );
-            setStat1Value(data.banner.stat1Value ?? "100%");
-            setStat1Label(data.banner.stat1Label ?? "Rempah Asli Banjar");
-            setStat2Value(data.banner.stat2Value ?? "4.9 ★");
-            setStat2Label(data.banner.stat2Label ?? "Rating Pelanggan");
-            setStat3Value(data.banner.stat3Value ?? "20++");
-            setStat3Label(data.banner.stat3Label ?? "Menu Pilihan");
-          }
-          if (data.about) {
-            setAboutBadge(data.about.aboutBadge ?? "FILOSOFI RASA");
-            setAboutTitle(
-              data.about.aboutTitle ??
-                "Warisan Cita Rasa Hangat dari Bumi Kalimantan"
-            );
-            setAboutHighlight(data.about.aboutHighlight ?? "Bumi Kalimantan");
-            setAboutParagraph1(data.about.aboutParagraph1 ?? "");
-            setAboutParagraph2(data.about.aboutParagraph2 ?? "");
-            setFeature1Title(data.about.feature1Title ?? "Ayam Kampung Asli");
-            setFeature1Desc(data.about.feature1Desc ?? "");
-            setFeature2Title(data.about.feature2Title ?? "Jeruk Kuit Segar");
-            setFeature2Desc(data.about.feature2Desc ?? "");
-            setAboutImage(
-              data.about.aboutImage ??
-                "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=900&auto=format&fit=crop&q=80"
-            );
-            setAboutImageTitle(
-              data.about.aboutImageTitle ?? "100% Rempah Asli"
-            );
-            setAboutImageCaption(
-              data.about.aboutImageCaption ?? "Resep Turun-Temurun Kalimantan"
-            );
-          }
-          if (data.faq) {
-            setFaqBadge(data.faq.faqBadge ?? "TANYA JAWAB");
-            setFaqMainTitle(data.faq.faqMainTitle ?? "Pertanyaan Umum (FAQ)");
-            setFaqDesc(data.faq.faqDesc ?? "");
-            if (Array.isArray(data.faq.faqs) && data.faq.faqs.length > 0) {
-              setFaqs(data.faq.faqs);
-            }
-          }
-          if (data.menuSection) {
-            setMenuBadge(
-              data.menuSection.menuBadge ?? "Resep Warisan Asli Banjar"
-            );
-            setMenuTitle(data.menuSection.menuTitle ?? "Menu Pilihan Kami");
-            setMenuSubtitle(data.menuSection.menuSubtitle ?? "");
-          }
-          if (data.locationFooter) {
-            setLocationBadge(
-              data.locationFooter.locationBadge ?? "LOKASI & KONTAK"
-            );
-            setLocationTitle(
-              data.locationFooter.locationTitle ?? "Kunjungi Dapur Kami"
-            );
-            setAddress(data.locationFooter.address ?? "");
-            setOpenDays(data.locationFooter.openDays ?? "Senin - Minggu");
-            setOpenHours(
-              data.locationFooter.openHours ?? "08:00 - 21:00 WIB"
-            );
-            setCateringNote(
-              data.locationFooter.cateringNote ??
-                "Menerima Pesanan Catering & Hajatan"
-            );
-            setWhatsapp(data.locationFooter.whatsapp ?? "0813-9926-0210");
-            setInstagram(
-              data.locationFooter.instagram ?? "@sotobanjar.selera"
-            );
-            setTiktok(data.locationFooter.tiktok ?? "@sotobanjarselera");
-            setFacebook(data.locationFooter.facebook ?? "Soto Banjar Selera");
-            setBrandName(
-              data.locationFooter.brandName ?? "Soto Banjar Selera"
-            );
-            setFooterDesc(data.locationFooter.footerDesc ?? "");
-            setDeliveryBadge(
-              data.locationFooter.deliveryBadge ??
-                "Pesan Antar Wilayah Jabodetabek"
-            );
-            setCopyright(
-              data.locationFooter.copyright ??
-                "© 2026 Soto Banjar Selera Nusantara. All rights reserved."
-            );
-          }
+          serverData = (await res.json()) as SiteContentPayload;
         }
-      } catch {
+      } catch {}
+
+      let localData: SiteContentPayload | null = null;
+      if (typeof window !== "undefined") {
+        try {
+          const rawLocal = window.localStorage.getItem("soto_site_content");
+          if (rawLocal) {
+            localData = JSON.parse(rawLocal) as SiteContentPayload;
+          }
+        } catch {}
+      }
+
+      const data: SiteContentPayload = {
+        banner: { ...(serverData?.banner || {}), ...(localData?.banner || {}) },
+        about: { ...(serverData?.about || {}), ...(localData?.about || {}) },
+        faq: {
+          ...(serverData?.faq || {}),
+          ...(localData?.faq || {}),
+          faqs:
+            Array.isArray(localData?.faq?.faqs) && localData.faq.faqs.length > 0
+              ? localData.faq.faqs
+              : serverData?.faq?.faqs,
+        },
+        menuSection: {
+          ...(serverData?.menuSection || {}),
+          ...(localData?.menuSection || {}),
+        },
+        locationFooter: {
+          ...(serverData?.locationFooter || {}),
+          ...(localData?.locationFooter || {}),
+        },
+      };
+
+      if (data.banner && Object.keys(data.banner).length > 0) {
+        setStatusBadge(data.banner.statusBadge ?? "Dapur Delivery Buka");
+        setBadgeTagline(
+          data.banner.badgeTagline ?? "Khusus Pesan Online • Area Jabodetabek"
+        );
+        setHeroTitle(
+          data.banner.heroTitle ??
+            "Keharuman Rempah Autentik Khas Banjar Langsung ke Rumahmu"
+        );
+        setHighlightWord(data.banner.highlightWord ?? "Khas Banjar");
+        setHeroSubtitle(data.banner.heroSubtitle ?? "");
+        setBtnPrimaryText(
+          data.banner.btnPrimaryText ?? "🍲 Pesan Sajian Sekarang →"
+        );
+        setBtnSecondaryText(data.banner.btnSecondaryText ?? "Kisah Resep Kami");
+        setStat1Value(data.banner.stat1Value ?? "100%");
+        setStat1Label(data.banner.stat1Label ?? "Rempah Asli Banjar");
+        setStat2Value(data.banner.stat2Value ?? "4.9 ★");
+        setStat2Label(data.banner.stat2Label ?? "Rating Pelanggan");
+        setStat3Value(data.banner.stat3Value ?? "20++");
+        setStat3Label(data.banner.stat3Label ?? "Menu Pilihan");
+      }
+
+      if (data.about && Object.keys(data.about).length > 0) {
+        setAboutBadge(data.about.aboutBadge ?? "FILOSOFI RASA");
+        setAboutTitle(
+          data.about.aboutTitle ??
+            "Warisan Cita Rasa Hangat dari Bumi Kalimantan"
+        );
+        setAboutHighlight(data.about.aboutHighlight ?? "Bumi Kalimantan");
+        setAboutParagraph1(data.about.aboutParagraph1 ?? "");
+        setAboutParagraph2(data.about.aboutParagraph2 ?? "");
+        setFeature1Title(data.about.feature1Title ?? "Ayam Kampung Asli");
+        setFeature1Desc(data.about.feature1Desc ?? "");
+        setFeature2Title(data.about.feature2Title ?? "Jeruk Kuit Segar");
+        setFeature2Desc(data.about.feature2Desc ?? "");
+        setAboutImage(
+          data.about.aboutImage ??
+            "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=900&auto=format&fit=crop&q=80"
+        );
+        setAboutImageTitle(data.about.aboutImageTitle ?? "100% Rempah Asli");
+        setAboutImageCaption(
+          data.about.aboutImageCaption ?? "Resep Turun-Temurun Kalimantan"
+        );
+      }
+
+      if (data.faq && Object.keys(data.faq).length > 0) {
+        setFaqBadge(data.faq.faqBadge ?? "TANYA JAWAB");
+        setFaqMainTitle(data.faq.faqMainTitle ?? "Pertanyaan Umum (FAQ)");
+        setFaqDesc(data.faq.faqDesc ?? "");
+        if (Array.isArray(data.faq.faqs) && data.faq.faqs.length > 0) {
+          setFaqs(data.faq.faqs);
+        }
+      }
+
+      if (data.menuSection && Object.keys(data.menuSection).length > 0) {
+        setMenuBadge(
+          data.menuSection.menuBadge ?? "Resep Warisan Asli Banjar"
+        );
+        setMenuTitle(data.menuSection.menuTitle ?? "Menu Pilihan Kami");
+        setMenuSubtitle(data.menuSection.menuSubtitle ?? "");
+      }
+
+      if (data.locationFooter && Object.keys(data.locationFooter).length > 0) {
+        setLocationBadge(
+          data.locationFooter.locationBadge ?? "LOKASI & KONTAK"
+        );
+        setLocationTitle(
+          data.locationFooter.locationTitle ?? "Kunjungi Dapur Kami"
+        );
+        setAddress(data.locationFooter.address ?? "");
+        setOpenDays(data.locationFooter.openDays ?? "Senin - Minggu");
+        setOpenHours(data.locationFooter.openHours ?? "08:00 - 21:00 WIB");
+        setCateringNote(
+          data.locationFooter.cateringNote ??
+            "Menerima Pesanan Catering & Hajatan"
+        );
+        setWhatsapp(data.locationFooter.whatsapp ?? "0812-3456-7890");
+        setInstagram(data.locationFooter.instagram ?? "@sotobanjar.selera");
+        setTiktok(data.locationFooter.tiktok ?? "@sotobanjarselera");
+        setFacebook(data.locationFooter.facebook ?? "Soto Banjar Selera");
+        setBrandName(data.locationFooter.brandName ?? "Soto Banjar Selera");
+        setFooterDesc(data.locationFooter.footerDesc ?? "");
+        setDeliveryBadge(
+          data.locationFooter.deliveryBadge ??
+            "Pesan Antar Wilayah Jabodetabek"
+        );
+        setCopyright(
+          data.locationFooter.copyright ??
+            "© 2026 Soto Banjar Selera Nusantara. All rights reserved."
+        );
       }
 
       // Sinkronisasi Otomatis Menu Paling Laris
@@ -300,9 +389,7 @@ export default function AdminContentPage() {
               orderList = oData as OrderRecord[];
             }
           }
-        } catch {
-          // Lanjut ke localStorage
-        }
+        } catch {}
 
         if (orderList.length === 0 && typeof window !== "undefined") {
           const rawLocal = window.localStorage.getItem("soto_complete_orders");
@@ -312,8 +399,7 @@ export default function AdminContentPage() {
               if (Array.isArray(parsed)) {
                 orderList = parsed as OrderRecord[];
               }
-            } catch {
-            }
+            } catch {}
           }
         }
 
@@ -375,8 +461,7 @@ export default function AdminContentPage() {
             );
           }
         }
-      } catch {
-      }
+      } catch {}
     }
 
     void loadSavedContentAndBestSeller();
@@ -403,8 +488,11 @@ export default function AdminContentPage() {
     );
   }
 
-  async function saveToServerAndLocal(customFaqs?: FaqItem[]) {
-    const payload = {
+  async function saveToServerAndLocal(
+    overridePayload?: SiteContentPayload,
+    customFaqs?: FaqItem[]
+  ) {
+    const payload: SiteContentPayload = overridePayload ?? {
       banner: {
         statusBadge,
         badgeTagline,
@@ -476,12 +564,9 @@ export default function AdminContentPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-    } catch {
-    }
+    } catch {}
 
-    setSaveBannerNotice(
-      "✓ Perubahan berhasil disimpan"
-    );
+    setSaveBannerNotice("✓ Perubahan berhasil disimpan");
     setTimeout(() => setSaveBannerNotice(""), 3500);
   }
 
@@ -492,57 +577,140 @@ export default function AdminContentPage() {
 
   async function handleResetDefault() {
     if (!confirm("Kembalikan konten ke pengaturan awal?")) return;
-    setStatusBadge("Dapur Delivery Buka");
-    setBadgeTagline("Khusus Pesan Online • Area Jabodetabek");
-    setHeroTitle(
-      "Keharuman Rempah Autentik Khas Banjar Langsung ke Rumahmu"
-    );
-    setHighlightWord("Khas Banjar");
-    setHeroSubtitle(
-      "Pesan Soto Banjar hangat kaldu ayam kampung murni berpadu kayu manis, kapulaga, cengkeh, dan bunga lawang khas Kalimantan Selatan. Dikemas higienis, anti tumpah, dan cepat sampai tujuan."
-    );
-    setBtnPrimaryText("🍲 Pesan Sajian Sekarang →");
-    setBtnSecondaryText("Kisah Resep Kami");
-    setStat1Value("100%");
-    setStat1Label("Rempah Asli Banjar");
-    setStat2Value("4.9 ★");
-    setStat2Label("Rating Pelanggan");
-    setStat3Value("20++");
-    setStat3Label("Menu Pilihan");
 
-    setAboutBadge("FILOSOFI RASA");
-    setAboutTitle("Warisan Cita Rasa Hangat dari Bumi Kalimantan");
-    setAboutHighlight("Bumi Kalimantan");
-    setAboutImage(
-      "https://indonesiakaya.com/wp-content/uploads/2023/04/sb_Artboard_5.jpg"
-    );
-    setAboutImageTitle("100% Rempah Asli");
-    setAboutImageCaption("Resep Turun-Temurun Kalimantan");
+    const defaultBanner = {
+      statusBadge: "Dapur Delivery Buka",
+      badgeTagline: "Khusus Pesan Online • Area Jabodetabek",
+      heroTitle: "Keharuman Rempah Autentik Khas Banjar Langsung ke Rumahmu",
+      highlightWord: "Khas Banjar",
+      heroSubtitle:
+        "Pesan Soto Banjar hangat kaldu ayam kampung murni berpadu kayu manis, kapulaga, cengkeh, dan bunga lawang khas Kalimantan Selatan. Dikemas higienis, anti tumpah, dan cepat sampai tujuan.",
+      btnPrimaryText: "🍲 Pesan Sajian Sekarang →",
+      btnSecondaryText: "Kisah Resep Kami",
+      stat1Value: "100%",
+      stat1Label: "Rempah Asli Banjar",
+      stat2Value: "4.9 ★",
+      stat2Label: "Rating Pelanggan",
+      stat3Value: "20++",
+      stat3Label: "Menu Pilihan",
+      heroImage,
+      featuredLabel,
+      featuredTitle,
+      featuredPrice,
+    };
 
-    setMenuBadge("Resep Warisan Asli Banjar");
-    setMenuTitle("Menu Pilihan Kami");
-    setMenuSubtitle(
-      "Sajian khas Kalimantan Selatan dengan rebusan rempah kayu manis, kapulaga murni, dan jeruk kuit."
-    );
+    const defaultAbout = {
+      aboutBadge: "FILOSOFI RASA",
+      aboutTitle: "Warisan Cita Rasa Hangat dari Bumi Kalimantan",
+      aboutHighlight: "Bumi Kalimantan",
+      aboutParagraph1:
+        "Soto Banjar Selera Nusantara berakar dari kecintaan kami melestarikan kuliner legendaris khas Banjarmasin. Kunci kelezatan sup kami terletak pada simfoni rempah aromatik pilihan: kayu manis, cengkeh, kapulaga, pala, dan bunga lawang yang ditumis harum dengan mentega berkualitas sebelum dipadukan ke dalam rebusan kaldu murni.",
+      aboutParagraph2:
+        "Kami hanya menggunakan 100% ayam kampung segar yang menghasilkan kaldu gurih alami tanpa bahan pengawet. Disajikan lengkap bersama ketupat lembut, perkedel kentang legit, suwiran ayam tebal, telur bebek rebus, serta kucuran perasan jeruk kuit khas yang harum menyegarkan.",
+      feature1Title: "Ayam Kampung Asli",
+      feature1Desc:
+        "Daging manis alami berpadu kaldu gurih kaya nutrisi rempah.",
+      feature2Title: "Jeruk Kuit Segar",
+      feature2Desc:
+        "Aroma sitrus khas Banjar yang autentik dan menyegarkan.",
+      aboutImage:
+        "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=900&auto=format&fit=crop&q=80",
+      aboutImageTitle: "100% Rempah Asli",
+      aboutImageCaption: "Resep Turun-Temurun Kalimantan",
+    };
 
-    setBrandName("Soto Banjar Selera");
-    setFooterDesc(
-      "Menyajikan kehangatan resep asli Kalimantan Selatan dengan kebersihan dan kualitas rasa terbaik."
-    );
-    setDeliveryBadge("Pesan Antar Wilayah Jabodetabek");
-    setAddress(
-      "Jl. Pluit Karang Indah Timur Blok O8, Muara Karang, Jakarta Utara 14450"
-    );
-    setOpenDays("Senin - Minggu");
-    setOpenHours("08:00 - 21:00 WIB");
-    setCateringNote("Menerima Pesanan Catering & Hajatan");
-    setInstagram("@sotobanjar.selera");
-    setTiktok("@sotobanjarselera");
-    setWhatsapp("0812-3456-7890");
-    setFacebook("Soto Banjar Selera");
-    setCopyright("© 2026 Soto Banjar Selera Nusantara. All rights reserved.");
+    const defaultFaqSection = {
+      faqBadge: "TANYA JAWAB",
+      faqMainTitle: "Pertanyaan Umum (FAQ)",
+      faqDesc:
+        "Punya pertanyaan seputar cara pesan, pengiriman, dan kualitas soto kami?",
+      faqs: DEFAULT_FAQS,
+    };
 
-    await saveToServerAndLocal();
+    const defaultMenuSection = {
+      menuBadge: "Resep Warisan Asli Banjar",
+      menuTitle: "Menu Pilihan Kami",
+      menuSubtitle:
+        "Sajian khas Kalimantan Selatan dengan rebusan rempah kayu manis, kapulaga murni, dan jeruk kuit.",
+    };
+
+    const defaultLocationFooter = {
+      locationBadge: "LOKASI & KONTAK",
+      locationTitle: "Kunjungi Dapur Kami",
+      address:
+        "Jl. Pluit Karang Indah Timur Blok O8, Muara Karang, Jakarta Utara 14450",
+      openDays: "Senin - Minggu",
+      openHours: "08:00 - 21:00 WIB",
+      cateringNote: "Menerima Pesanan Catering & Hajatan",
+      whatsapp: "0812-3456-7890",
+      instagram: "@sotobanjar.selera",
+      tiktok: "@sotobanjarselera",
+      facebook: "Soto Banjar Selera",
+      brandName: "Soto Banjar Selera",
+      footerDesc:
+        "Menyajikan kehangatan resep asli Kalimantan Selatan dengan kebersihan dan kualitas rasa terbaik.",
+      deliveryBadge: "Pesan Antar Wilayah Jabodetabek",
+      copyright: "© 2026 Soto Banjar Selera Nusantara. All rights reserved.",
+    };
+
+    setStatusBadge(defaultBanner.statusBadge);
+    setBadgeTagline(defaultBanner.badgeTagline);
+    setHeroTitle(defaultBanner.heroTitle);
+    setHighlightWord(defaultBanner.highlightWord);
+    setHeroSubtitle(defaultBanner.heroSubtitle);
+    setBtnPrimaryText(defaultBanner.btnPrimaryText);
+    setBtnSecondaryText(defaultBanner.btnSecondaryText);
+    setStat1Value(defaultBanner.stat1Value);
+    setStat1Label(defaultBanner.stat1Label);
+    setStat2Value(defaultBanner.stat2Value);
+    setStat2Label(defaultBanner.stat2Label);
+    setStat3Value(defaultBanner.stat3Value);
+    setStat3Label(defaultBanner.stat3Label);
+
+    setAboutBadge(defaultAbout.aboutBadge);
+    setAboutTitle(defaultAbout.aboutTitle);
+    setAboutHighlight(defaultAbout.aboutHighlight);
+    setAboutParagraph1(defaultAbout.aboutParagraph1);
+    setAboutParagraph2(defaultAbout.aboutParagraph2);
+    setFeature1Title(defaultAbout.feature1Title);
+    setFeature1Desc(defaultAbout.feature1Desc);
+    setFeature2Title(defaultAbout.feature2Title);
+    setFeature2Desc(defaultAbout.feature2Desc);
+    setAboutImage(defaultAbout.aboutImage);
+    setAboutImageTitle(defaultAbout.aboutImageTitle);
+    setAboutImageCaption(defaultAbout.aboutImageCaption);
+
+    setFaqBadge(defaultFaqSection.faqBadge);
+    setFaqMainTitle(defaultFaqSection.faqMainTitle);
+    setFaqDesc(defaultFaqSection.faqDesc);
+    setFaqs(DEFAULT_FAQS);
+
+    setMenuBadge(defaultMenuSection.menuBadge);
+    setMenuTitle(defaultMenuSection.menuTitle);
+    setMenuSubtitle(defaultMenuSection.menuSubtitle);
+
+    setLocationBadge(defaultLocationFooter.locationBadge);
+    setLocationTitle(defaultLocationFooter.locationTitle);
+    setBrandName(defaultLocationFooter.brandName);
+    setFooterDesc(defaultLocationFooter.footerDesc);
+    setDeliveryBadge(defaultLocationFooter.deliveryBadge);
+    setAddress(defaultLocationFooter.address);
+    setOpenDays(defaultLocationFooter.openDays);
+    setOpenHours(defaultLocationFooter.openHours);
+    setCateringNote(defaultLocationFooter.cateringNote);
+    setInstagram(defaultLocationFooter.instagram);
+    setTiktok(defaultLocationFooter.tiktok);
+    setWhatsapp(defaultLocationFooter.whatsapp);
+    setFacebook(defaultLocationFooter.facebook);
+    setCopyright(defaultLocationFooter.copyright);
+
+    await saveToServerAndLocal({
+      banner: defaultBanner,
+      about: defaultAbout,
+      faq: defaultFaqSection,
+      menuSection: defaultMenuSection,
+      locationFooter: defaultLocationFooter,
+    });
   }
 
   async function handleAddOrEditFaq(e: React.FormEvent) {
@@ -565,14 +733,14 @@ export default function AdminContentPage() {
     setFaqs(nextFaqs);
     setFaqInputQ("");
     setFaqInputA("");
-    await saveToServerAndLocal(nextFaqs);
+    await saveToServerAndLocal(undefined, nextFaqs);
   }
 
   async function handleDeleteFaq(id: number) {
     if (confirm("Hapus pertanyaan ini dari daftar FAQ?")) {
       const nextFaqs = faqs.filter((f) => f.id !== id);
       setFaqs(nextFaqs);
-      await saveToServerAndLocal(nextFaqs);
+      await saveToServerAndLocal(undefined, nextFaqs);
     }
   }
 
