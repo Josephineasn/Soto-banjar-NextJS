@@ -47,15 +47,35 @@ export async function POST(request: Request) {
       );
     }
 
-    const newArea = await prisma.deliveryArea.create({
-      data: {
-        name: cityName,
-        price: Math.round(priceVal),
-        isActive: typeof body.isActive === "boolean" ? body.isActive : true,
-      },
-    });
+    const payloadData = {
+      name: cityName,
+      price: Math.round(priceVal),
+      isActive: typeof body.isActive === "boolean" ? body.isActive : true,
+    };
 
-    return NextResponse.json(newArea, { status: 201 });
+    try {
+      const newArea = await prisma.deliveryArea.create({
+        data: payloadData,
+      });
+      return NextResponse.json(newArea, { status: 201 });
+    } catch (createErr: unknown) {
+      const code = (createErr as { code?: string })?.code;
+      if (code === "P2002") {
+        await prisma.$executeRawUnsafe(`
+          SELECT setval(
+            pg_get_serial_sequence('"DeliveryArea"', 'id'),
+            COALESCE((SELECT MAX(id) FROM "DeliveryArea"), 1),
+            true
+          );
+        `);
+
+        const retriedArea = await prisma.deliveryArea.create({
+          data: payloadData,
+        });
+        return NextResponse.json(retriedArea, { status: 201 });
+      }
+      throw createErr;
+    }
   } catch (error: unknown) {
     const errMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("POST /api/delivery-areas error:", errMessage);

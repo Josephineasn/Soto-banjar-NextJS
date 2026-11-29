@@ -13,11 +13,15 @@ if (!databaseUrl) {
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    datasources: {
-      db: {
-        url: process.env.DATABASE_URL || "file:./dev.db",
-      },
-    },
+    ...(databaseUrl
+      ? {
+          datasources: {
+            db: {
+              url: databaseUrl,
+            },
+          },
+        }
+      : {}),
   });
 
 if (process.env.NODE_ENV !== "production") {
